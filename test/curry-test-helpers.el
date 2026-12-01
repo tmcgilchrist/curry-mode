@@ -278,6 +278,27 @@ DESCRIPTION is the test name.  Uses `curry-mode'."
   (declare (indent 1))
   `(when-indenting--it curry-mode ,description ,@code-strings))
 
+(defmacro when-reindenting-it (description &rest code-strings)
+  "Create a Buttercup test that asserts each CODE-STRING keeps its indentation.
+DESCRIPTION is the test name.  Each CODE-STRING is a properly-indented
+source string.  The macro re-indents it as it stands, without
+stripping indentation first, and asserts nothing moves.  Use this for
+layout-dependent code that does not parse once its indentation is
+stripped.  Uses `curry-mode'."
+  (declare (indent 1))
+  `(it ,description
+     ,@(mapcar
+        (lambda (code)
+          `(let ((expected ,code))
+             (expect
+              (with-temp-buffer
+                (insert expected)
+                (curry-mode)
+                (indent-region (point-min) (point-max))
+                (buffer-string))
+              :to-equal expected)))
+        code-strings)))
+
 (defmacro when-indenting-cabal-it (description &rest code-strings)
   "Create a Buttercup test that asserts each CODE-STRING indents correctly.
 DESCRIPTION is the test name.  Uses `curry-cabal-mode'."

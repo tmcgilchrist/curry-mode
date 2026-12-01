@@ -373,6 +373,20 @@ which preserves the previous line's indentation level."
         curry-indent-offset
       0)))
 
+(defun curry--delimiter-anchor (_node parent _bol &rest _)
+  "Return the position a leading comma or closing bracket aligns with.
+That is the opening bracket among PARENT's children, or the `|'
+before PARENT when it holds a guard's conditions, or else the start
+of PARENT."
+  (let ((open (seq-find (lambda (child)
+                          (member (treesit-node-type child) '("(" "[" "{")))
+                        (treesit-node-children parent)))
+        (prev (treesit-node-prev-sibling parent)))
+    (treesit-node-start
+     (cond (open)
+           ((and prev (equal (treesit-node-type prev) "|")) prev)
+           (t parent)))))
+
 (defun curry--indent-rules (language)
   "Return tree-sitter indentation rules for LANGUAGE.
 The return value is suitable for `treesit-simple-indent-rules'."
@@ -390,10 +404,12 @@ The return value is suitable for `treesit-simple-indent-rules'."
      ;; Top-level definitions: column 0
      ((parent-is "haskell") column-0 0)
 
-     ;; Closing delimiters align with the opening construct
-     ((node-is ")") parent-bol 0)
-     ((node-is "]") parent-bol 0)
-     ((node-is "}") parent-bol 0)
+     ;; Closing brackets and leading commas align with the opening
+     ;; bracket
+     ((node-is ")") curry--delimiter-anchor 0)
+     ((node-is "]") curry--delimiter-anchor 0)
+     ((node-is "}") curry--delimiter-anchor 0)
+     ((node-is ",") curry--delimiter-anchor 0)
 
      ;; where keyword aligns with the enclosing declaration
      ((node-is "where") parent-bol curry-indent-offset)
