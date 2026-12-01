@@ -129,14 +129,16 @@ Suitable for use as the value of `treesit-language-source-alist'.")
 
 ;;;###autoload
 (defun curry-install-grammar (&optional force)
-  "Install required language grammar if not already available.
-With prefix argument FORCE, reinstall grammars even if they are
-already installed."
+  "Install the Haskell tree-sitter grammar if not already available.
+With prefix argument FORCE, reinstall even if already installed."
   (interactive "P")
   (when (or force (not (treesit-language-available-p 'haskell nil)))
     (message "Installing haskell tree-sitter grammar...")
     (let ((treesit-language-source-alist curry-grammar-recipes))
       (treesit-install-language-grammar 'haskell))))
+
+(define-obsolete-function-alias 'curry-install-grammars
+  #'curry-install-grammar "0.2.0")
 
 (defconst curry--grammar-probes
   '(("type X = Int" . "type_synonym")
@@ -936,7 +938,7 @@ The information is also copied to the kill ring."
         ["Compile..." compile]
         ["Cycle indent function" curry-cycle-indent]
         ["Guess indent offset" curry-guess-indent-offset]
-        ["Install tree-sitter grammars" curry-install-grammar]))
+        ["Install tree-sitter grammar" curry-install-grammar]))
     map)
   "Keymap for `curry-mode'.")
 

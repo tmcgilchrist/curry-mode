@@ -49,7 +49,7 @@ steps:
 
   - name: "Install tree-sitter grammars"
     command: |
-      eldev eval '(curry-install-grammars)'
+      eldev eval '(curry-install-grammar)'
       eldev eval '(progn (load "curry-cabal-mode") (curry-cabal-install-grammar))'
 
   - name: "Byte-compile"
