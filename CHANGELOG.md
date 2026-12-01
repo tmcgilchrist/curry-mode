@@ -13,6 +13,10 @@
 - `cabal repl` loads the package containing the current file, so it starts in projects with several packages.
 - Each project root gets its own GHCi REPL, named `*GHCi: pkg*`, and source buffers send to the REPL of their own project.
 
+### Changes
+
+- `curry-install-grammars` is renamed to `curry-install-grammar`, matching `curry-cabal-install-grammar`. The old name remains as an obsolete alias.
+
 ### Bug fixes
 
 - [#10](https://github.com/tmcgilchrist/curry-mode/issues/10): GHC warnings in `compile` output and the GHCi REPL are now treated as warnings, with `compilation-warning-face`, instead of as errors. GHC's `FILE:(LINE,COL)-(LINE,COL):` multi-line locations are now recognised too.
