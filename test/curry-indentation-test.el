@@ -12,11 +12,13 @@
 ;; re-indent from scratch) cannot work for layout-dependent constructs
 ;; like where, do, case, class bodies etc.
 ;;
-;; Instead we use two strategies:
+;; Instead we use three strategies:
 ;; - Round-trip tests for top-level and simple constructs where the
 ;;   parse tree is unaffected by stripping indentation.
 ;; - Newline-indent tests for layout-dependent constructs, which
 ;;   verify cursor position after pressing Enter on correctly-parsed code.
+;; - Re-indent tests for layout-dependent constructs, which indent
+;;   correctly-indented code and verify that nothing moves.
 
 ;;; Code:
 
@@ -62,6 +64,68 @@
       "foo x = case x of
   Nothing -> 0
   Just n -> n"))
+
+  (describe "leading commas and closing brackets"
+
+    (when-reindenting-it "aligns record fields with the opening brace"
+      "data Record = Record
+  { a :: Bool
+  , b :: Int
+  }"
+      "data R = R { a :: Bool
+           , b :: Int
+           }")
+
+    (when-indenting-with-point-it "aligns a lone comma in a record (#18)"
+      "data Record = Record\n  { a :: Bool\n,|\n  }\n"
+      "data Record = Record\n  { a :: Bool\n  ,|\n  }\n")
+
+    (it "keeps a typed comma under the brace after RET in a record (#18)"
+      (with-temp-buffer
+        (insert "data Record = Record\n  { a :: Bool\n  }\n")
+        (curry-mode)
+        (electric-indent-local-mode 1)
+        (goto-char (point-min))
+        (search-forward "Bool")
+        (newline-and-indent)
+        (let ((last-command-event ?,))
+          (call-interactively #'self-insert-command))
+        (expect (buffer-string)
+                :to-equal "data Record = Record\n  { a :: Bool\n  ,\n  }\n")
+        (expect (current-column) :to-equal 3)))
+
+    (when-reindenting-it "aligns record update fields with the opening brace"
+      "r = defaultR
+  { a = True
+  , b = 2
+  }")
+
+    (when-reindenting-it "aligns list and tuple elements with the opening bracket"
+      "xs =
+  [ 1
+  , 2
+  ]"
+      "xs = [ 1
+     , 2
+     ]"
+      "t = ( 1
+    , 2
+    )")
+
+    (when-reindenting-it "aligns export and import lists with the opening paren"
+      "module M
+  ( foo
+  , bar
+  ) where"
+      "import Data.List
+  ( sort
+  , nub
+  )")
+
+    (when-reindenting-it "aligns guard conditions with the bar"
+      "f x
+  | x > 0
+  , x < 9 = 1"))
 
   ;; Layout-dependent constructs: test via newline-indent.
   ;; These verify the cursor position after pressing Enter on
