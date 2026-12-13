@@ -406,23 +406,22 @@ The return value is suitable for `treesit-simple-indent-rules'."
 
      ;; Case alternatives
      ((parent-is "case") parent-bol curry-indent-offset)
-     ((parent-is "alternative") parent-bol curry-indent-offset)
+     ((parent-is "\\`alternative\\'") parent-bol curry-indent-offset)
      ((parent-is "alternatives") parent-bol 0)
 
      ;; Do block statements
-     ((parent-is "do") parent-bol curry-indent-offset)
-     ((parent-is "mdo") parent-bol curry-indent-offset)
+     ((parent-is ,(rx bos (or "do" "mdo") eos)) parent-bol curry-indent-offset)
 
      ;; Let/in expressions
      ((parent-is "let_in") parent-bol curry-indent-offset)
-     ((node-is "in") parent-bol 0)
+     ((node-is "\\`in\\'") parent-bol 0)
 
      ;; Local bindings (where/let bodies)
      ((parent-is "local_binds") parent-bol 0)
 
      ;; Class and instance declarations
-     ((parent-is "class") parent-bol curry-indent-offset)
-     ((parent-is "instance") parent-bol curry-indent-offset)
+     ((parent-is "\\`class\\'") parent-bol curry-indent-offset)
+     ((parent-is "\\`instance\\'") parent-bol curry-indent-offset)
      ((parent-is "class_declarations") parent-bol 0)
      ((parent-is "instance_declarations") parent-bol 0)
 
@@ -461,7 +460,7 @@ The return value is suitable for `treesit-simple-indent-rules'."
      ;; Module/import/export
      ((parent-is "header") parent-bol curry-indent-offset)
      ((parent-is "exports") parent-bol curry-indent-offset)
-     ((parent-is "import") parent-bol curry-indent-offset)
+     ((parent-is "\\`import\\'") parent-bol curry-indent-offset)
      ((parent-is "import_list") parent-bol curry-indent-offset)
 
      ;; Deriving
