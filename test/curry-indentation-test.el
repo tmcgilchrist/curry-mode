@@ -126,6 +126,45 @@
     (when-newline-indenting-it "indents after | with ="
       ("  | x > 0 =" 4)))
 
+  (describe "consecutive declarations keep their indentation"
+
+    (when-indenting-it "keeps consecutive import statements at column 0"
+      "import Data.List
+import Data.Map
+import qualified Data.Set as Set")
+
+    (when-indenting-with-point-it "keeps second class method aligned"
+      "class Foo a where
+  foo :: a
+  |bar :: a"
+      "class Foo a where
+  foo :: a
+  |bar :: a")
+
+    (when-indenting-with-point-it "keeps second case alternative aligned"
+      "f x = case x of
+  1 -> a
+  |2 -> b"
+      "f x = case x of
+  1 -> a
+  |2 -> b")
+
+    (when-indenting-with-point-it "keeps first instance method indented"
+      "instance Foo Int where
+  |foo = 1
+  bar = 2"
+      "instance Foo Int where
+  |foo = 1
+  bar = 2")
+
+    (when-indenting-with-point-it "keeps second instance method aligned"
+      "instance Foo Int where
+  foo = 1
+  |bar = 2"
+      "instance Foo Int where
+  foo = 1
+  |bar = 2"))
+
   (describe "module and imports"
 
     (when-newline-indenting-it "indents after module name"
