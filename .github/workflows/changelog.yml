@@ -11,7 +11,7 @@ jobs:
     name: Check Changelog
     runs-on: ubuntu-latest
     steps:
-      - uses: tarides/changelog-check-action@v4
+      - uses: tarides/changelog-check-action@v5
         with:
           changelog: CHANGELOG.md
           # Dependabot labels its PRs; those changes aren't user-visible.
